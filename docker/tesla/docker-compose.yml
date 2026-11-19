@@ -9,6 +9,10 @@ services:
         - "traefik.http.routers.tesla.entrypoints=websecure"                                                                        
         - "traefik.http.routers.tesla.tls.certresolver=letsencrypt"
         - "traefik.http.services.tesla.loadbalancer.server.port=80"   
+    # Credentials and tokens (./persist/private/config.json) and the public key Tesla reads
+    # (./persist/public/.well-known/...): kept across restarts and updates.
+    volumes:
+      - ./persist:/usr/src/app/persist
     networks:
       - spacetime_default
 
