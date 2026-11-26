@@ -1,0 +1,31 @@
+services:
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:${ZIGBEE2MQTT_VERSION:-latest}
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    ports:
+      # Frontend (pairing, devices, map)
+      - "8080:8080"
+    environment:
+      TZ: "Europe/Amsterdam"
+      # The broker from ../mosquitto, which publishes 1883 on the host.
+      ZIGBEE2MQTT_CONFIG_MQTT_SERVER: ${MQTT_SERVER:-mqtt://host.docker.internal:1883}
+      # The broker's login, from .env (MQTT_USER, MQTT_PASSWORD).
+      ZIGBEE2MQTT_CONFIG_MQTT_USER: ${MQTT_USER:?set MQTT_USER in .env}
+      ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD: ${MQTT_PASSWORD:?set MQTT_PASSWORD in .env}
+      ZIGBEE2MQTT_CONFIG_SERIAL_PORT: /dev/zigbee
+      # The adapter's chip: zstack for the Sonoff ZBDongle-P (CC2652P), ember for the
+      # ZBDongle-E (EFR32MG21, "Dongle Plus V2").
+      ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: ${ZIGBEE_ADAPTER_TYPE:-zstack}
+      ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED: "true"
+      ZIGBEE2MQTT_CONFIG_FRONTEND_PORT: "8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # configuration.yaml, the device database and the network state live here.
+      - ./data:/app/data
+      - /run/udev:/run/udev:ro
+    devices:
+      # The Zigbee adapter: set ZIGBEE_ADAPTER to its path on the host, preferably the stable
+      # /dev/serial/by-id/... name rather than /dev/ttyUSB0 or /dev/ttyACM0.
+      - ${ZIGBEE_ADAPTER:-/dev/ttyUSB0}:/dev/zigbee
