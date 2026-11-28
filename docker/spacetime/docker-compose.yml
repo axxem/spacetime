@@ -102,7 +102,8 @@ services:
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-spacetime}
       RUSTFS_BUCKET: file
       MODE: production
-      JWT: "false"
+      # Token check on the API: on unless .env sets JWT=false.
+      JWT: ${JWT:-true}
       LOGLEVEL: info
       TZ: Europe/Amsterdam
       LATITUDE: 51.41191
